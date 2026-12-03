@@ -384,6 +384,7 @@ function vocabPieces(s){
  });
 }
 function renderColoredPinyin(s){
+ if(!String(s.py||'').trim())return '<span style="color:#737d78;font-weight:500">Chưa có Pinyin</span>';
  return vocabPieces(s).map((x,i)=>`<span class="vocab-chip c${i%6}" data-vocab-zh="${esc(x.zh)}" title="Chạm để nghe từ này">${esc(x.py)}</span>`).join(' ');
 }
 function renderColoredVietnamese(vi){
