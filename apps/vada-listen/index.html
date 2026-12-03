@@ -110,7 +110,7 @@ body.is-player .top,body.is-player .nav{display:none!important}
 <body><div class="app">
 
 <main>
-<section id="home" class="screen active page"><div class="app-version">VADA Listen · v1.20</div><div id="stats" class="stats"></div><div class="home-sync"><button onclick="syncNow(true)">↻ Đồng bộ ngay</button><small id="homeSyncStatus">Chưa đồng bộ phiên này</small></div><button class="cta" onclick="playChosenTopics()"><span><strong>▶ Bắt đầu luyện nghe</strong><small id="ctaInfo">Nghe các câu chưa thuộc</small></span><span style="font-size:24px">›</span></button><div class="section-head"><h2>Chủ đề của tôi</h2><button class="link" onclick="openModal('importModal')">+ Nhập bài</button></div><div class="topic-tools"><button onclick="selectAllTopics()">Chọn tất cả</button><button onclick="clearTopicSelection()">Bỏ chọn</button><button onclick="playChosenTopics()">▶ Nghe đã chọn</button><button onclick="editSelectedTopic()">✎ Sửa</button><button onclick="deleteSelectedTopics()">✕ Xóa đã chọn</button><small id="selectionCount">Chưa chọn chủ đề</small></div><div id="topics"></div><div id="calendarSection" class="calendar-section"><div class="section-head"><h2>Lịch luyện nghe</h2><span class="muted" id="calendarTotal"></span></div><div class="cal-head"><button onclick="changeCalendar(-1)" aria-label="Tháng trước">‹</button><strong id="calendarTitle"></strong><button onclick="changeCalendar(1)" aria-label="Tháng sau">›</button></div><div class="calendar-grid" id="calendarGrid"></div><p class="help" id="calendarDetail">Chạm ngày để xem thời gian nghe.</p></div><div class="section-head"><h2>Ôn tập ưu tiên</h2><button class="link" onclick="showScreen('library');setFilter('hard')">Xem tất cả</button></div><div id="homePriority"></div></section>
+<section id="home" class="screen active page"><div class="app-version">VADA Listen · v1.21</div><div id="stats" class="stats"></div><div class="home-sync"><button onclick="syncNow(true)">↻ Đồng bộ ngay</button><small id="homeSyncStatus">Chưa đồng bộ phiên này</small></div><button class="cta" onclick="playChosenTopics()"><span><strong>▶ Bắt đầu luyện nghe</strong><small id="ctaInfo">Nghe các câu chưa thuộc</small></span><span style="font-size:24px">›</span></button><div class="section-head"><h2>Chủ đề của tôi</h2><button class="link" onclick="openModal('importModal')">+ Nhập bài</button></div><div class="topic-tools"><button onclick="selectAllTopics()">Chọn tất cả</button><button onclick="clearTopicSelection()">Bỏ chọn</button><button onclick="playChosenTopics()">▶ Nghe đã chọn</button><button onclick="editSelectedTopic()">✎ Sửa</button><button onclick="deleteSelectedTopics()">✕ Xóa đã chọn</button><small id="selectionCount">Chưa chọn chủ đề</small></div><div id="topics"></div><div id="calendarSection" class="calendar-section"><div class="section-head"><h2>Lịch luyện nghe</h2><span class="muted" id="calendarTotal"></span></div><div class="cal-head"><button onclick="changeCalendar(-1)" aria-label="Tháng trước">‹</button><strong id="calendarTitle"></strong><button onclick="changeCalendar(1)" aria-label="Tháng sau">›</button></div><div class="calendar-grid" id="calendarGrid"></div><p class="help" id="calendarDetail">Chạm ngày để xem thời gian nghe.</p></div><div class="section-head"><h2>Ôn tập ưu tiên</h2><button class="link" onclick="showScreen('library');setFilter('hard')">Xem tất cả</button></div><div id="homePriority"></div></section>
 <section id="player" class="screen page" style="padding-top:0">
   <div class="player-head">
     <button class="head-icon" onclick="showScreen('home')" title="Quay lại" aria-label="Quay lại"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
@@ -230,8 +230,8 @@ async function cloudCall(action,sheet,args={}){
  }
 }
 async function cloudList(sheet){let out=[],cursor=0;do{let p=await cloudCall('read',sheet,{cursor,limit:100});out.push(...(p.records||[]));cursor=p.nextCursor}while(cursor!==null);return out}
-function cloudSentenceData(s,deleted='false'){return {zh:String(s.zh||''),py:String(s.py||''),vi:String(s.vi||''),topic:String(s.topic||'Chưa phân loại'),repeat:String(Number(s.repeat)||0),known:String(!!s.known),hard:String(!!s.hard),created:String(Number(s.created)||Date.now()),deleted:String(deleted)}}
-function sentenceFromCloud(r){let d=r.data||{};return {id:r.id,zh:d.zh||'',py:d.py||'',vi:d.vi||'',topic:d.topic||'Chưa phân loại',repeat:Number(d.repeat)||0,known:String(d.known)==='true',hard:String(d.hard)==='true',created:Number(d.created)||Date.parse(r.createdAt)||Date.now(),updated:Date.parse(r.updatedAt)||Date.now(),_cloudVersion:Number(r.version)||1}}
+function cloudSentenceData(s,deleted='false'){return {zh:String(s.zh||''),py:String(s.py||''),vi:String(s.vi||''),topic:String(s.topic||'Chưa phân loại'),repeat:String(Number(s.repeat)||0),known:String(!!s.known),hard:String(!!s.hard),created:String(Number(s.created)||Date.now()),deleted:String(deleted),align:String(s.align||'')}}
+function sentenceFromCloud(r){let d=r.data||{};return {id:r.id,zh:d.zh||'',py:d.py||'',vi:d.vi||'',topic:d.topic||'Chưa phân loại',repeat:Number(d.repeat)||0,known:String(d.known)==='true',hard:String(d.hard)==='true',created:Number(d.created)||Date.parse(r.createdAt)||Date.now(),updated:Date.parse(r.updatedAt)||Date.now(),align:d.align||'',_cloudVersion:Number(r.version)||1}}
 function historyRecordId(day){return 'history-'+String(day).replace(/-/g,'')+'-vada'}
 function historyPayload(day){return JSON.stringify({total:Number(listenHistory[day])||0,topics:topicListenHistory[day]||{}})}
 function applyHistoryRecord(r){try{let d=r.data||{},p=JSON.parse(d.seconds||'{}'),day=d.day;if(!day)return;listenHistory[day]=Number(p.total)||0;topicListenHistory[day]=p.topics&&typeof p.topics==='object'?p.topics:{};historyUpdatedAt[day]=Date.parse(r.updatedAt)||Date.now()}catch(e){}}
@@ -354,7 +354,7 @@ function renameTopic(old){let items=sentences.filter(s=>(s.topic||'Chưa phân l
 function editSelectedTopic(){if(selectedTopics.size!==1){toast('Chọn một chủ đề để sửa');return}renameTopic([...selectedTopics][0])}
 function deleteSelectedTopics(){let names=[...selectedTopics];if(!names.length){toast('Hãy chọn chủ đề');return}let items=sentences.filter(s=>names.includes(s.topic||'Chưa phân loại'));if(!confirm('Xóa '+names.length+' chủ đề và '+items.length+' câu? Xóa sẽ đồng bộ sang thiết bị khác.'))return;stopSpeech();items.forEach(markSyncDeleted);sentences=sentences.filter(s=>!names.includes(s.topic||'Chưa phân loại'));selectedTopics.clear();topicScope='';buildQueue();save();renderHome();renderLibrary();renderPlayer();toast('Đã xóa '+items.length+' câu')}
 
-function toggleTopicExpanded(name){expandedTopic=expandedTopic===name?'':name;renderHome()}
+function toggleTopicExpanded(name){const opening=expandedTopic!==name;expandedTopic=opening?name:'';renderHome();if(opening)setTimeout(()=>ensureTopicAlignment(name),50)}
 
 function splitPinyinTokens(py){
  return String(py||'').replace(/[，。！？、；：,.!?;:()（）“”"'…—-]+/g,' ').trim().split(/\s+/).filter(Boolean);
@@ -369,74 +369,111 @@ function pinyinSyllableCount(token){
  return Math.max(1,groups?groups.length:1);
 }
 
+
 function chineseChars(zh){
  return [...String(zh||'')].filter(ch=>/[\u3400-\u9fff\uf900-\ufaff]/.test(ch));
 }
-function vocabPieces(s){
+function directVocabPieces(s){
  const chars=chineseChars(s.zh),tokens=splitPinyinTokens(s.py);
  let pos=0;
  return tokens.map((tok,i)=>{
    const need=Math.max(1,pinyinSyllableCount(tok));
    const chunk=chars.slice(pos,pos+need).join('');
    pos+=need;
-   return {zh:chunk,py:tok,color:i%6,clickable:!!chunk};
+   return {zh:chunk,py:tok,vi:[],color:i%6,clickable:!!chunk};
  });
 }
-const VI_GLOSS={
- '我':['tôi','mình','em','anh'],'你':['bạn','em','anh','cậu'],'他':['anh ấy','ông ấy'],'她':['cô ấy','chị ấy'],
- '我们':['chúng ta','chúng tôi'],'你们':['các bạn'],'他们':['họ'],'她们':['họ'],
- '的':['của'],'过去':['quá khứ'],'从不':['chưa từng','không bao giờ'],'主动':['chủ động'],
- '示弱':['tỏ ra yếu đuối','yếu đuối'],'分分合合':['chia tay rồi hợp lại','chia tay','hợp lại'],
- '太多':['quá nhiều'],'伤人':['làm tổn thương','tổn thương'],'伤人的话':['những lời làm tổn thương','lời làm tổn thương'],
- '难说':['khó nói'],'觉得':['thấy','cảm thấy'],'洒脱':['thanh thản'],'曾经':['từng','đã từng'],
- '那些':['những','những điều'],'发生过':['từng xảy ra','đã xảy ra'],'开心':['niềm vui','vui'],
- '难过':['nỗi buồn','buồn'],'上海':['thượng hải'],'去过':['đã từng đến','từng đến'],
- '朋友':['bạn bè','bạn'],'今天':['hôm nay'],'明天':['ngày mai'],'昨天':['hôm qua'],
- '家':['nhà'],'工作':['công việc','làm việc'],'学习':['học','học tập'],'中文':['tiếng trung'],
- '吃饭':['ăn cơm','ăn'],'饭店':['nhà hàng'],'时间':['thời gian'],'喜欢':['thích'],'知道':['biết'],
- '可以':['có thể'],'现在':['bây giờ','hiện tại'],'为什么':['tại sao','vì sao'],'什么':['gì'],
- '哪里':['đâu'],'怎么':['thế nào','làm sao'],'很好':['rất tốt'],'不错':['khá tốt']
-};
-function findGlossRange(text,phrases,used){
- const lower=text.toLocaleLowerCase('vi');
- for(const phrase of phrases||[]){
-   const q=String(phrase).toLocaleLowerCase('vi');
-   let at=lower.indexOf(q);
-   while(at>=0){
-     const to=at+q.length;
-     let overlap=false;
-     for(let i=at;i<to;i++)if(used[i]){overlap=true;break}
-     if(!overlap)return [at,to];
-     at=lower.indexOf(q,at+1);
-   }
- }
- return null;
+function parseAlignment(s){
+ try{
+   const a=typeof s.align==='string'?JSON.parse(s.align):s.align;
+   if(!Array.isArray(a)||!a.length)return null;
+   const units=a.map((u,i)=>({
+     zh:String(u.zh||'').trim(),
+     py:String(u.py||'').trim(),
+     vi:Array.isArray(u.vi)?u.vi.map(x=>String(x||'').trim()).filter(Boolean):String(u.vi||'').trim()?[String(u.vi).trim()]:[],
+     color:i%6,
+     clickable:!!String(u.zh||'').trim()
+   })).filter(u=>u.py||u.zh||u.vi.length);
+   if(!units.length)return null;
+   const sourcePy=plainPinyin(splitPinyinTokens(s.py).join(''));
+   const alignedPy=plainPinyin(units.map(u=>u.py).join('')).replace(/[^a-zv]/g,'');
+   if(sourcePy.replace(/[^a-zv]/g,'')!==alignedPy)return null;
+   return units;
+ }catch(e){return null}
 }
-function colorVietnameseByPieces(vi,pieces){
- const text=String(vi||'');if(!text)return '';
- const used=new Array(text.length).fill(false),marks=[];
- pieces.forEach(piece=>{
-   const range=findGlossRange(text,VI_GLOSS[piece.zh],used);
-   if(!range)return;
-   for(let i=range[0];i<range[1];i++)used[i]=true;
-   marks.push({from:range[0],to:range[1],color:piece.color});
- });
- marks.sort((a,b)=>a.from-b.from);
- let out='',pos=0;
- for(const m of marks){
-   if(m.from>pos)out+='<span class="vi-neutral">'+esc(text.slice(pos,m.from))+'</span>';
-   out+='<span class="vi-match c'+m.color+'">'+esc(text.slice(m.from,m.to))+'</span>';
-   pos=m.to;
- }
- if(pos<text.length)out+='<span class="vi-neutral">'+esc(text.slice(pos))+'</span>';
- return out||'<span class="vi-neutral">'+esc(text)+'</span>';
-}
+function vocabPieces(s){return parseAlignment(s)||directVocabPieces(s)}
 function renderColoredPinyin(s){
  if(!String(s.py||'').trim())return '<span style="color:#737d78;font-weight:500">Chưa có Pinyin</span>';
  return vocabPieces(s).map(x=>x.clickable
    ?'<span class="vocab-chip c'+x.color+'" data-vocab-zh="'+esc(x.zh)+'" data-vocab-py="'+esc(x.py)+'" title="Chạm để nghe từ này">'+esc(x.py)+'</span>'
    :'<span class="vocab-chip c'+x.color+'" style="opacity:.65">'+esc(x.py)+'</span>'
  ).join(' ');
+}
+function colorVietnameseAligned(vi,pieces){
+ const text=String(vi||'');if(!text)return '';
+ const marks=[],used=new Array(text.length).fill(false),lower=text.toLocaleLowerCase('vi');
+ for(const p of pieces){
+   for(const phrase of p.vi||[]){
+     const q=String(phrase||'').trim();if(!q)continue;
+     const ql=q.toLocaleLowerCase('vi');
+     let at=lower.indexOf(ql);
+     while(at>=0){
+       const to=at+q.length;
+       let overlap=false;for(let i=at;i<to;i++)if(used[i]){overlap=true;break}
+       if(!overlap){for(let i=at;i<to;i++)used[i]=true;marks.push({from:at,to,color:p.color});break}
+       at=lower.indexOf(ql,at+1);
+     }
+   }
+ }
+ marks.sort((a,b)=>a.from-b.from);
+ if(!marks.length)return '<span class="vi-neutral">'+esc(text)+'</span>';
+ // Fill any unassigned words with the nearest aligned color so the whole Vietnamese line is colored.
+ const spans=[];
+ let cursor=0;
+ for(const m of marks){if(m.from>cursor)spans.push({from:cursor,to:m.from,color:null});spans.push(m);cursor=m.to}
+ if(cursor<text.length)spans.push({from:cursor,to:text.length,color:null});
+ for(let i=0;i<spans.length;i++)if(spans[i].color==null){
+   let left=null,right=null;
+   for(let j=i-1;j>=0;j--)if(spans[j].color!=null){left=spans[j].color;break}
+   for(let j=i+1;j<spans.length;j++)if(spans[j].color!=null){right=spans[j].color;break}
+   spans[i].color=left??right??0;
+ }
+ return spans.map(x=>{
+   const raw=text.slice(x.from,x.to);
+   if(!raw)return '';
+   return '<span class="vi-match c'+x.color+'">'+esc(raw)+'</span>';
+ }).join('');
+}
+let alignmentBusy=false,alignmentQueuedTopic='';
+async function ensureTopicAlignment(topic){
+ if(alignmentBusy){alignmentQueuedTopic=topic;return}
+ const missing=sentences.filter(s=>(s.topic||'Chưa phân loại')===topic&&s.zh&&s.py&&s.vi&&!parseAlignment(s));
+ if(!missing.length)return;
+ alignmentBusy=true;
+ try{
+   for(let i=0;i<missing.length;i+=12){
+     const batch=missing.slice(i,i+12);
+     setSyncStatus('Đang căn màu từ vựng '+Math.min(i+batch.length,missing.length)+'/'+missing.length+'…');
+     const r=await fetch('/api/align',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({items:batch.map(s=>({id:s.id,zh:s.zh,py:s.py,vi:s.vi}))})});
+     if(!r.ok)throw Error('HTTP '+r.status);
+     const data=await r.json();
+     for(const item of data.items||[]){
+       const s=sentences.find(x=>x.id===item.id);
+       if(!s||!Array.isArray(item.units)||!item.units.length)continue;
+       s.align=JSON.stringify(item.units);
+       touchSentence(s);
+     }
+     save();renderHome();
+   }
+   setSyncStatus('Đã căn màu từ vựng cho chủ đề.',true);
+ }catch(e){
+   console.warn('Alignment failed',e);
+   setSyncStatus('Chưa căn màu hết từ vựng · sẽ thử lại khi mở chủ đề.',false);
+ }finally{
+   alignmentBusy=false;
+   const next=alignmentQueuedTopic;alignmentQueuedTopic='';
+   if(next&&next!==topic)ensureTopicAlignment(next);
+ }
 }
 async function playVocabWord(text,el){
  const word=String(text||'').trim();if(!word)return;
@@ -461,7 +498,7 @@ function renderHome(){
      <input class="topic-known" type="checkbox" data-known-id="${esc(s.id)}" ${s.known?'checked':''} aria-label="Đã thuộc">
      <div>
        <div class="topic-pinyin">${renderColoredPinyin(s)}</div>
-       ${s.vi?`<div class="topic-sentence-vi">${colorVietnameseByPieces(s.vi,vocabPieces(s))}</div>`:''}
+       ${s.vi?`<div class="topic-sentence-vi">${colorVietnameseAligned(s.vi,vocabPieces(s))}</div>`:''}
      </div>
    </div>`).join('');
    return `<div class="topic-card ${open?'open':''}" data-topic-wrap="${esc(t)}">
@@ -516,9 +553,9 @@ function closeModal(id){$(id).classList.remove('open')}
 function normalizeText(s){return String(s||'').replace(/\u00a0/g,' ').trim()}
 function containsHan(s){return /[\u3400-\u9fff\uf900-\ufaff]/.test(s)}
 function parseCSV(text){const rows=[];let row=[],v='',quoted=false;for(let i=0;i<text.length;i++){let c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){v+='"';i++}else quoted=!quoted}else if(c===','&&!quoted){row.push(v.trim());v=''}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(v.trim());if(row.some(x=>x))rows.push(row);row=[];v=''}else v+=c}row.push(v.trim());if(row.some(x=>x))rows.push(row);return rows}
-function parseImport(text,ext,topic){let rows=[];if(ext==='json'||text.trim().startsWith('[')||text.trim().startsWith('{')){try{let d=JSON.parse(text);let src=Array.isArray(d)?d:Array.isArray(d.sentences)?d.sentences:[];return src.map(s=>({zh:normalizeText(s.zh||s.chinese||s['中文']||s.text),py:normalizeText(s.py||s.pinyin),vi:normalizeText(s.vi||s.vietnamese||s.translation),topic:normalizeText(s.topic||topic),repeat:Number(s.repeat)||0,known:!!s.known,hard:!!s.hard})).filter(s=>containsHan(s.zh))}catch(e){if(ext==='json')throw Error('File JSON không hợp lệ')}}if(ext==='csv'){let csv=parseCSV(text),head=csv[0]?.map(x=>x.toLowerCase())||[];if(head.some(x=>['zh','chinese','pinyin','vi','vietnamese','topic'].includes(x))){return csv.slice(1).map(r=>({zh:r[head.indexOf('zh')]||r[head.indexOf('chinese')]||'',py:r[head.indexOf('py')]||r[head.indexOf('pinyin')]||'',vi:r[head.indexOf('vi')]||r[head.indexOf('vietnamese')]||'',topic:r[head.indexOf('topic')]||topic})).filter(s=>containsHan(s.zh))}rows=csv.map(r=>r.filter(Boolean))}
+function parseImport(text,ext,topic){let rows=[];if(ext==='json'||text.trim().startsWith('[')||text.trim().startsWith('{')){try{let d=JSON.parse(text);let src=Array.isArray(d)?d:Array.isArray(d.sentences)?d.sentences:[];return src.map(s=>({zh:normalizeText(s.zh||s.chinese||s['中文']||s.text),py:normalizeText(s.py||s.pinyin),vi:normalizeText(s.vi||s.vietnamese||s.translation),topic:normalizeText(s.topic||topic),repeat:Number(s.repeat)||0,known:!!s.known,hard:!!s.hard,align:typeof s.align==='string'?s.align:(s.align?JSON.stringify(s.align):'')})).filter(s=>containsHan(s.zh))}catch(e){if(ext==='json')throw Error('File JSON không hợp lệ')}}if(ext==='csv'){let csv=parseCSV(text),head=csv[0]?.map(x=>x.toLowerCase())||[];if(head.some(x=>['zh','chinese','pinyin','vi','vietnamese','topic'].includes(x))){return csv.slice(1).map(r=>({zh:r[head.indexOf('zh')]||r[head.indexOf('chinese')]||'',py:r[head.indexOf('py')]||r[head.indexOf('pinyin')]||'',vi:r[head.indexOf('vi')]||r[head.indexOf('vietnamese')]||'',topic:r[head.indexOf('topic')]||topic})).filter(s=>containsHan(s.zh))}rows=csv.map(r=>r.filter(Boolean))}
 else rows=text.replace(/\r/g,'').split('\n').map(s=>normalizeText(s)).filter(Boolean).map(s=>s.includes('|')?s.split('|').map(x=>normalizeText(x)):s.includes('\t')?s.split('\t').map(x=>normalizeText(x)):[s]);let out=[],last='';for(let i=0;i<rows.length;i++){let r=rows[i];if(!r.length)continue;let zh=r[0]||'';if(!containsHan(zh)){continue}if(r.length>1){out.push({zh,py:r.length>=3?r[1]:'',vi:r.length>=3?r[2]:r[1],topic:r[3]||topic});last=zh;continue}if(zh===last)continue;last=zh;let py='',vi='';let j=i+1;while(j<rows.length&&rows[j].length===1&&rows[j][0]===zh)j++;if(j<rows.length&&rows[j].length===1&&!containsHan(rows[j][0])){let str=rows[j][0];if(/^[a-zA-ZāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüÜ\s\p{P}]+$/u.test(str)&&!/[ăâđêôơưĂÂĐÊÔƠƯ]/.test(str)&&!/(tôi|bạn|chúng|không|ở|vào|đi|lúc|là|và|của|ngày|muốn|em|anh|câu)/i.test(str)){py=str;j++;if(j<rows.length&&rows[j].length===1&&!containsHan(rows[j][0])){vi=rows[j][0];j++}}else{vi=str;j++}}out.push({zh,py,vi,topic});i=j-1}return out}
-function mergeImport(items){let added=0,duplicates=0;for(let v of items){let s={zh:normalizeText(v.zh),py:normalizeText(v.py),vi:normalizeText(v.vi),topic:normalizeText(v.topic)||'Bài học mới'};if(!containsHan(s.zh))continue;let existing=sentences.find(x=>x.zh.replace(/\s/g,'')===s.zh.replace(/\s/g,'')&&x.topic===s.topic);if(existing){duplicates++;let changed=false;if(!existing.py&&s.py){existing.py=s.py;changed=true}if(!existing.vi&&s.vi){existing.vi=s.vi;changed=true}if(changed)touchSentence(existing);continue}let ct=Number(v.created)||Date.now()+added;sentences.push({...s,id:newId(),created:ct,updated:ct,known:!!v.known,hard:!!v.hard,repeat:Number(v.repeat)||0});added++}save();buildQueue();closeModal('importModal');renderHome();renderLibrary();toast(`Đã thêm ${added} câu${duplicates?' · bỏ '+duplicates+' câu trùng':''}`)}
+function mergeImport(items){let added=0,duplicates=0;for(let v of items){let s={zh:normalizeText(v.zh),py:normalizeText(v.py),vi:normalizeText(v.vi),topic:normalizeText(v.topic)||'Bài học mới'};if(!containsHan(s.zh))continue;let existing=sentences.find(x=>x.zh.replace(/\s/g,'')===s.zh.replace(/\s/g,'')&&x.topic===s.topic);if(existing){duplicates++;let changed=false;if(!existing.py&&s.py){existing.py=s.py;changed=true}if(!existing.vi&&s.vi){existing.vi=s.vi;changed=true}if(changed)touchSentence(existing);continue}let ct=Number(v.created)||Date.now()+added;sentences.push({...s,align:v.align||'',id:newId(),created:ct,updated:ct,known:!!v.known,hard:!!v.hard,repeat:Number(v.repeat)||0});added++}save();buildQueue();closeModal('importModal');renderHome();renderLibrary();toast(`Đã thêm ${added} câu${duplicates?' · bỏ '+duplicates+' câu trùng':''}`)}
 function importPaste(){let text=$('importText').value.trim();if(!text){toast('Hãy dán ít nhất một câu để nhập');return}try{let items=parseImport(text,'txt',$('importTopic').value);if(!items.length)throw Error('Không nhận diện được câu tiếng Trung');mergeImport(items);$('importText').value=''}catch(e){toast('Không nhập được: '+e.message)}}
 async function importFile(file){if(!file)return;let ext=file.name.split('.').pop().toLowerCase();try{let text=ext==='docx'?await readDOCX(file):await file.text();let topic=normalizeText($('importTopic').value);if(!topic||topic==='Bài học mới')topic=file.name.replace(/\.[^.]+$/,'').replace(/_/g,' ');let items=parseImport(text,ext==='docx'?'txt':ext,topic);if(!items.length)throw Error('Không nhận được câu tiếng Trung trong file');mergeImport(items)}catch(e){toast('Lỗi đọc file: '+e.message)}}
 // Tiny standalone DOCX reader (ZIP central directory + browser decompression, no API keys or external libraries)
