@@ -105,12 +105,12 @@ body.is-player .top,body.is-player .nav{display:none!important}
 .topic-sentence-vi{font-size:14px!important;line-height:1.55!important;color:#a9b0ad!important;margin-top:4px!important}
 .vi-color-word{display:inline}.vi-color-word.c0{color:#d89a37}.vi-color-word.c1{color:#68a8e8}.vi-color-word.c2{color:#42b99b}.vi-color-word.c3{color:#a982d3}.vi-color-word.c4{color:#d77c8d}.vi-color-word.c5{color:#82bb70}
 .vocab-playing{background:#ffffff1b;box-shadow:0 0 0 1px #ffffff24}
-</style>
+.vi-neutral{color:#a9b0ad}.vi-match{border-radius:4px;padding:0 1px}</style>
 </head>
 <body><div class="app">
 
 <main>
-<section id="home" class="screen active page"><div class="app-version">VADA Listen · v1.18</div><div id="stats" class="stats"></div><div class="home-sync"><button onclick="syncNow(true)">↻ Đồng bộ ngay</button><small id="homeSyncStatus">Chưa đồng bộ phiên này</small></div><button class="cta" onclick="playChosenTopics()"><span><strong>▶ Bắt đầu luyện nghe</strong><small id="ctaInfo">Nghe các câu chưa thuộc</small></span><span style="font-size:24px">›</span></button><div class="section-head"><h2>Chủ đề của tôi</h2><button class="link" onclick="openModal('importModal')">+ Nhập bài</button></div><div class="topic-tools"><button onclick="selectAllTopics()">Chọn tất cả</button><button onclick="clearTopicSelection()">Bỏ chọn</button><button onclick="playChosenTopics()">▶ Nghe đã chọn</button><button onclick="editSelectedTopic()">✎ Sửa</button><button onclick="deleteSelectedTopics()">✕ Xóa đã chọn</button><small id="selectionCount">Chưa chọn chủ đề</small></div><div id="topics"></div><div id="calendarSection" class="calendar-section"><div class="section-head"><h2>Lịch luyện nghe</h2><span class="muted" id="calendarTotal"></span></div><div class="cal-head"><button onclick="changeCalendar(-1)" aria-label="Tháng trước">‹</button><strong id="calendarTitle"></strong><button onclick="changeCalendar(1)" aria-label="Tháng sau">›</button></div><div class="calendar-grid" id="calendarGrid"></div><p class="help" id="calendarDetail">Chạm ngày để xem thời gian nghe.</p></div><div class="section-head"><h2>Ôn tập ưu tiên</h2><button class="link" onclick="showScreen('library');setFilter('hard')">Xem tất cả</button></div><div id="homePriority"></div></section>
+<section id="home" class="screen active page"><div class="app-version">VADA Listen · v1.19</div><div id="stats" class="stats"></div><div class="home-sync"><button onclick="syncNow(true)">↻ Đồng bộ ngay</button><small id="homeSyncStatus">Chưa đồng bộ phiên này</small></div><button class="cta" onclick="playChosenTopics()"><span><strong>▶ Bắt đầu luyện nghe</strong><small id="ctaInfo">Nghe các câu chưa thuộc</small></span><span style="font-size:24px">›</span></button><div class="section-head"><h2>Chủ đề của tôi</h2><button class="link" onclick="openModal('importModal')">+ Nhập bài</button></div><div class="topic-tools"><button onclick="selectAllTopics()">Chọn tất cả</button><button onclick="clearTopicSelection()">Bỏ chọn</button><button onclick="playChosenTopics()">▶ Nghe đã chọn</button><button onclick="editSelectedTopic()">✎ Sửa</button><button onclick="deleteSelectedTopics()">✕ Xóa đã chọn</button><small id="selectionCount">Chưa chọn chủ đề</small></div><div id="topics"></div><div id="calendarSection" class="calendar-section"><div class="section-head"><h2>Lịch luyện nghe</h2><span class="muted" id="calendarTotal"></span></div><div class="cal-head"><button onclick="changeCalendar(-1)" aria-label="Tháng trước">‹</button><strong id="calendarTitle"></strong><button onclick="changeCalendar(1)" aria-label="Tháng sau">›</button></div><div class="calendar-grid" id="calendarGrid"></div><p class="help" id="calendarDetail">Chạm ngày để xem thời gian nghe.</p></div><div class="section-head"><h2>Ôn tập ưu tiên</h2><button class="link" onclick="showScreen('library');setFilter('hard')">Xem tất cả</button></div><div id="homePriority"></div></section>
 <section id="player" class="screen page" style="padding-top:0">
   <div class="player-head">
     <button class="head-icon" onclick="showScreen('home')" title="Quay lại" aria-label="Quay lại"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
@@ -355,8 +355,18 @@ function editSelectedTopic(){if(selectedTopics.size!==1){toast('Chọn một ch�
 function deleteSelectedTopics(){let names=[...selectedTopics];if(!names.length){toast('Hãy chọn chủ đề');return}let items=sentences.filter(s=>names.includes(s.topic||'Chưa phân loại'));if(!confirm('Xóa '+names.length+' chủ đề và '+items.length+' câu? Xóa sẽ đồng bộ sang thiết bị khác.'))return;stopSpeech();items.forEach(markSyncDeleted);sentences=sentences.filter(s=>!names.includes(s.topic||'Chưa phân loại'));selectedTopics.clear();topicScope='';buildQueue();save();renderHome();renderLibrary();renderPlayer();toast('Đã xóa '+items.length+' câu')}
 
 function toggleTopicExpanded(name){expandedTopic=expandedTopic===name?'':name;renderHome()}
-function splitPinyinSyllables(py){
+
+function splitPinyinTokens(py){
  return String(py||'').replace(/[，。！？、；：,.!?;:()（）“”"'…—-]+/g,' ').trim().split(/\s+/).filter(Boolean);
+}
+function plainPinyin(s){
+ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ü/gi,'v').toLowerCase();
+}
+function pinyinSyllableCount(token){
+ const t=plainPinyin(token).replace(/[^a-zv]/g,'');
+ if(!t)return 0;
+ const groups=t.match(/[aeiouv]+/g);
+ return Math.max(1,groups?groups.length:1);
 }
 function segmentChineseWords(zh){
  const raw=String(zh||'').trim();
@@ -371,26 +381,73 @@ function segmentChineseWords(zh){
  return [...raw].filter(x=>/[\u3400-\u9fff\uf900-\ufaff]/.test(x));
 }
 function vocabPieces(s){
- const words=segmentChineseWords(s.zh),syll=splitPinyinSyllables(s.py);
- if(!words.length)return [{zh:s.zh||'',py:s.py||''}];
+ const words=segmentChineseWords(s.zh),tokens=splitPinyinTokens(s.py);
+ if(!words.length)return [{zh:s.zh||'',py:s.py||'',color:0}];
  let p=0;
  return words.map((w,i)=>{
-   const hanCount=Math.max(1,[...w].filter(ch=>/[\u3400-\u9fff\uf900-\ufaff]/.test(ch)).length);
-   let take=Math.min(hanCount,Math.max(0,syll.length-p));
-   if(i===words.length-1)take=Math.max(take,syll.length-p);
-   let py=syll.slice(p,p+take).join(' ');
-   p+=take;
-   return {zh:w,py:py||w};
+   const need=Math.max(1,[...w].filter(ch=>/[\u3400-\u9fff\uf900-\ufaff]/.test(ch)).length);
+   let got=0,chosen=[];
+   while(p<tokens.length&&(got<need||!chosen.length)){
+     const tok=tokens[p++];
+     chosen.push(tok);
+     got+=pinyinSyllableCount(tok);
+     if(got>=need)break;
+   }
+   return {zh:w,py:chosen.join(' ')||'',color:i%6};
  });
+}
+const VI_GLOSS={
+ '我':['tôi','mình','em','anh'],'你':['bạn','em','anh','cậu'],'他':['anh ấy','ông ấy'],'她':['cô ấy','chị ấy'],
+ '我们':['chúng ta','chúng tôi'],'你们':['các bạn'],'他们':['họ'],'她们':['họ'],
+ '的':['của'],'过去':['quá khứ'],'从不':['chưa từng','không bao giờ'],'主动':['chủ động'],
+ '示弱':['tỏ ra yếu đuối','yếu đuối'],'分分合合':['chia tay rồi hợp lại','chia tay','hợp lại'],
+ '太多':['quá nhiều'],'伤人':['làm tổn thương','tổn thương'],'伤人的话':['những lời làm tổn thương','lời làm tổn thương'],
+ '难说':['khó nói'],'觉得':['thấy','cảm thấy'],'洒脱':['thanh thản'],'曾经':['từng','đã từng'],
+ '那些':['những','những điều'],'发生过':['từng xảy ra','đã xảy ra'],'开心':['niềm vui','vui'],
+ '难过':['nỗi buồn','buồn'],'上海':['thượng hải'],'去过':['đã từng đến','từng đến'],
+ '朋友':['bạn bè','bạn'],'今天':['hôm nay'],'明天':['ngày mai'],'昨天':['hôm qua'],
+ '家':['nhà'],'工作':['công việc','làm việc'],'学习':['học','học tập'],'中文':['tiếng trung'],
+ '吃饭':['ăn cơm','ăn'],'饭店':['nhà hàng'],'时间':['thời gian'],'喜欢':['thích'],'知道':['biết'],
+ '可以':['có thể'],'现在':['bây giờ','hiện tại'],'为什么':['tại sao','vì sao'],'什么':['gì'],
+ '哪里':['đâu'],'怎么':['thế nào','làm sao'],'很好':['rất tốt'],'不错':['khá tốt']
+};
+function findGlossRange(text,phrases,used){
+ const lower=text.toLocaleLowerCase('vi');
+ for(const phrase of phrases||[]){
+   const q=String(phrase).toLocaleLowerCase('vi');
+   let at=lower.indexOf(q);
+   while(at>=0){
+     const to=at+q.length;
+     let overlap=false;
+     for(let i=at;i<to;i++)if(used[i]){overlap=true;break}
+     if(!overlap)return [at,to];
+     at=lower.indexOf(q,at+1);
+   }
+ }
+ return null;
+}
+function colorVietnameseByPieces(vi,pieces){
+ const text=String(vi||'');if(!text)return '';
+ const used=new Array(text.length).fill(false),marks=[];
+ pieces.forEach(piece=>{
+   const range=findGlossRange(text,VI_GLOSS[piece.zh],used);
+   if(!range)return;
+   for(let i=range[0];i<range[1];i++)used[i]=true;
+   marks.push({from:range[0],to:range[1],color:piece.color});
+ });
+ marks.sort((a,b)=>a.from-b.from);
+ let out='',pos=0;
+ for(const m of marks){
+   if(m.from>pos)out+='<span class="vi-neutral">'+esc(text.slice(pos,m.from))+'</span>';
+   out+='<span class="vi-match c'+m.color+'">'+esc(text.slice(m.from,m.to))+'</span>';
+   pos=m.to;
+ }
+ if(pos<text.length)out+='<span class="vi-neutral">'+esc(text.slice(pos))+'</span>';
+ return out||'<span class="vi-neutral">'+esc(text)+'</span>';
 }
 function renderColoredPinyin(s){
  if(!String(s.py||'').trim())return '<span style="color:#737d78;font-weight:500">Chưa có Pinyin</span>';
- return vocabPieces(s).map((x,i)=>`<span class="vocab-chip c${i%6}" data-vocab-zh="${esc(x.zh)}" title="Chạm để nghe từ này">${esc(x.py)}</span>`).join(' ');
-}
-function renderColoredVietnamese(vi){
- const parts=String(vi||'').trim().split(/(\s+)/);
- let k=0;
- return parts.map(x=>/^\s+$/.test(x)?x:`<span class="vi-color-word c${(k++)%6}">${esc(x)}</span>`).join('');
+ return vocabPieces(s).map(x=>'<span class="vocab-chip c'+x.color+'" data-vocab-zh="'+esc(x.zh)+'" title="Chạm để nghe từ này">'+esc(x.py||x.zh)+'</span>').join(' ');
 }
 async function playVocabWord(text,el){
  const word=String(text||'').trim();if(!word)return;
@@ -413,7 +470,7 @@ function renderHome(){
      <input class="topic-known" type="checkbox" data-known-id="${esc(s.id)}" ${s.known?'checked':''} aria-label="Đã thuộc">
      <div>
        <div class="topic-pinyin">${renderColoredPinyin(s)}</div>
-       ${s.vi?`<div class="topic-sentence-vi">${renderColoredVietnamese(s.vi)}</div>`:''}
+       ${s.vi?`<div class="topic-sentence-vi">${colorVietnameseByPieces(s.vi,vocabPieces(s))}</div>`:''}
      </div>
    </div>`).join('');
    return `<div class="topic-card ${open?'open':''}" data-topic-wrap="${esc(t)}">
