@@ -110,7 +110,7 @@ body.is-player .top,body.is-player .nav{display:none!important}
 <body><div class="app">
 
 <main>
-<section id="home" class="screen active page"><div class="app-version">VADA Listen · v1.19</div><div id="stats" class="stats"></div><div class="home-sync"><button onclick="syncNow(true)">↻ Đồng bộ ngay</button><small id="homeSyncStatus">Chưa đồng bộ phiên này</small></div><button class="cta" onclick="playChosenTopics()"><span><strong>▶ Bắt đầu luyện nghe</strong><small id="ctaInfo">Nghe các câu chưa thuộc</small></span><span style="font-size:24px">›</span></button><div class="section-head"><h2>Chủ đề của tôi</h2><button class="link" onclick="openModal('importModal')">+ Nhập bài</button></div><div class="topic-tools"><button onclick="selectAllTopics()">Chọn tất cả</button><button onclick="clearTopicSelection()">Bỏ chọn</button><button onclick="playChosenTopics()">▶ Nghe đã chọn</button><button onclick="editSelectedTopic()">✎ Sửa</button><button onclick="deleteSelectedTopics()">✕ Xóa đã chọn</button><small id="selectionCount">Chưa chọn chủ đề</small></div><div id="topics"></div><div id="calendarSection" class="calendar-section"><div class="section-head"><h2>Lịch luyện nghe</h2><span class="muted" id="calendarTotal"></span></div><div class="cal-head"><button onclick="changeCalendar(-1)" aria-label="Tháng trước">‹</button><strong id="calendarTitle"></strong><button onclick="changeCalendar(1)" aria-label="Tháng sau">›</button></div><div class="calendar-grid" id="calendarGrid"></div><p class="help" id="calendarDetail">Chạm ngày để xem thời gian nghe.</p></div><div class="section-head"><h2>Ôn tập ưu tiên</h2><button class="link" onclick="showScreen('library');setFilter('hard')">Xem tất cả</button></div><div id="homePriority"></div></section>
+<section id="home" class="screen active page"><div class="app-version">VADA Listen · v1.20</div><div id="stats" class="stats"></div><div class="home-sync"><button onclick="syncNow(true)">↻ Đồng bộ ngay</button><small id="homeSyncStatus">Chưa đồng bộ phiên này</small></div><button class="cta" onclick="playChosenTopics()"><span><strong>▶ Bắt đầu luyện nghe</strong><small id="ctaInfo">Nghe các câu chưa thuộc</small></span><span style="font-size:24px">›</span></button><div class="section-head"><h2>Chủ đề của tôi</h2><button class="link" onclick="openModal('importModal')">+ Nhập bài</button></div><div class="topic-tools"><button onclick="selectAllTopics()">Chọn tất cả</button><button onclick="clearTopicSelection()">Bỏ chọn</button><button onclick="playChosenTopics()">▶ Nghe đã chọn</button><button onclick="editSelectedTopic()">✎ Sửa</button><button onclick="deleteSelectedTopics()">✕ Xóa đã chọn</button><small id="selectionCount">Chưa chọn chủ đề</small></div><div id="topics"></div><div id="calendarSection" class="calendar-section"><div class="section-head"><h2>Lịch luyện nghe</h2><span class="muted" id="calendarTotal"></span></div><div class="cal-head"><button onclick="changeCalendar(-1)" aria-label="Tháng trước">‹</button><strong id="calendarTitle"></strong><button onclick="changeCalendar(1)" aria-label="Tháng sau">›</button></div><div class="calendar-grid" id="calendarGrid"></div><p class="help" id="calendarDetail">Chạm ngày để xem thời gian nghe.</p></div><div class="section-head"><h2>Ôn tập ưu tiên</h2><button class="link" onclick="showScreen('library');setFilter('hard')">Xem tất cả</button></div><div id="homePriority"></div></section>
 <section id="player" class="screen page" style="padding-top:0">
   <div class="player-head">
     <button class="head-icon" onclick="showScreen('home')" title="Quay lại" aria-label="Quay lại"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
@@ -368,32 +368,18 @@ function pinyinSyllableCount(token){
  const groups=t.match(/[aeiouv]+/g);
  return Math.max(1,groups?groups.length:1);
 }
-function segmentChineseWords(zh){
- const raw=String(zh||'').trim();
- if(!raw)return [];
- try{
-  if(Intl?.Segmenter){
-   const seg=new Intl.Segmenter('zh-CN',{granularity:'word'});
-   const words=[...seg.segment(raw)].map(x=>x.segment).filter(x=>/[\u3400-\u9fff\uf900-\ufaff]/.test(x));
-   if(words.length)return words;
-  }
- }catch(e){}
- return [...raw].filter(x=>/[\u3400-\u9fff\uf900-\ufaff]/.test(x));
+
+function chineseChars(zh){
+ return [...String(zh||'')].filter(ch=>/[\u3400-\u9fff\uf900-\ufaff]/.test(ch));
 }
 function vocabPieces(s){
- const words=segmentChineseWords(s.zh),tokens=splitPinyinTokens(s.py);
- if(!words.length)return [{zh:s.zh||'',py:s.py||'',color:0}];
- let p=0;
- return words.map((w,i)=>{
-   const need=Math.max(1,[...w].filter(ch=>/[\u3400-\u9fff\uf900-\ufaff]/.test(ch)).length);
-   let got=0,chosen=[];
-   while(p<tokens.length&&(got<need||!chosen.length)){
-     const tok=tokens[p++];
-     chosen.push(tok);
-     got+=pinyinSyllableCount(tok);
-     if(got>=need)break;
-   }
-   return {zh:w,py:chosen.join(' ')||'',color:i%6};
+ const chars=chineseChars(s.zh),tokens=splitPinyinTokens(s.py);
+ let pos=0;
+ return tokens.map((tok,i)=>{
+   const need=Math.max(1,pinyinSyllableCount(tok));
+   const chunk=chars.slice(pos,pos+need).join('');
+   pos+=need;
+   return {zh:chunk,py:tok,color:i%6,clickable:!!chunk};
  });
 }
 const VI_GLOSS={
@@ -447,7 +433,10 @@ function colorVietnameseByPieces(vi,pieces){
 }
 function renderColoredPinyin(s){
  if(!String(s.py||'').trim())return '<span style="color:#737d78;font-weight:500">Chưa có Pinyin</span>';
- return vocabPieces(s).map(x=>'<span class="vocab-chip c'+x.color+'" data-vocab-zh="'+esc(x.zh)+'" title="Chạm để nghe từ này">'+esc(x.py||x.zh)+'</span>').join(' ');
+ return vocabPieces(s).map(x=>x.clickable
+   ?'<span class="vocab-chip c'+x.color+'" data-vocab-zh="'+esc(x.zh)+'" data-vocab-py="'+esc(x.py)+'" title="Chạm để nghe từ này">'+esc(x.py)+'</span>'
+   :'<span class="vocab-chip c'+x.color+'" style="opacity:.65">'+esc(x.py)+'</span>'
+ ).join(' ');
 }
 async function playVocabWord(text,el){
  const word=String(text||'').trim();if(!word)return;
@@ -455,6 +444,8 @@ async function playVocabWord(text,el){
  document.querySelectorAll('.vocab-playing').forEach(x=>x.classList.remove('vocab-playing'));
  if(el)el.classList.add('vocab-playing');
  const token=runToken;
+ const py=el?.dataset?.vocabPy||'';
+ if(py)toast(py+' → '+word);
  try{await speak(word,'zh-CN',token)}finally{if(el)el.classList.remove('vocab-playing')}
 }
 function renderHome(){
