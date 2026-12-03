@@ -110,7 +110,7 @@ body.is-player .top,body.is-player .nav{display:none!important}
 <body><div class="app">
 
 <main>
-<section id="home" class="screen active page"><div class="app-version">VADA Listen · v1.21</div><div id="stats" class="stats"></div><div class="home-sync"><button onclick="syncNow(true)">↻ Đồng bộ ngay</button><small id="homeSyncStatus">Chưa đồng bộ phiên này</small></div><button class="cta" onclick="playChosenTopics()"><span><strong>▶ Bắt đầu luyện nghe</strong><small id="ctaInfo">Nghe các câu chưa thuộc</small></span><span style="font-size:24px">›</span></button><div class="section-head"><h2>Chủ đề của tôi</h2><button class="link" onclick="openModal('importModal')">+ Nhập bài</button></div><div class="topic-tools"><button onclick="selectAllTopics()">Chọn tất cả</button><button onclick="clearTopicSelection()">Bỏ chọn</button><button onclick="playChosenTopics()">▶ Nghe đã chọn</button><button onclick="editSelectedTopic()">✎ Sửa</button><button onclick="deleteSelectedTopics()">✕ Xóa đã chọn</button><small id="selectionCount">Chưa chọn chủ đề</small></div><div id="topics"></div><div id="calendarSection" class="calendar-section"><div class="section-head"><h2>Lịch luyện nghe</h2><span class="muted" id="calendarTotal"></span></div><div class="cal-head"><button onclick="changeCalendar(-1)" aria-label="Tháng trước">‹</button><strong id="calendarTitle"></strong><button onclick="changeCalendar(1)" aria-label="Tháng sau">›</button></div><div class="calendar-grid" id="calendarGrid"></div><p class="help" id="calendarDetail">Chạm ngày để xem thời gian nghe.</p></div><div class="section-head"><h2>Ôn tập ưu tiên</h2><button class="link" onclick="showScreen('library');setFilter('hard')">Xem tất cả</button></div><div id="homePriority"></div></section>
+<section id="home" class="screen active page"><div class="app-version">VADA Listen · v1.22</div><div id="stats" class="stats"></div><div class="home-sync"><button onclick="syncNow(true)">↻ Đồng bộ ngay</button><small id="homeSyncStatus">Chưa đồng bộ phiên này</small></div><button class="cta" onclick="playChosenTopics()"><span><strong>▶ Bắt đầu luyện nghe</strong><small id="ctaInfo">Nghe các câu chưa thuộc</small></span><span style="font-size:24px">›</span></button><div class="section-head"><h2>Chủ đề của tôi</h2><button class="link" onclick="openModal('importModal')">+ Nhập bài</button></div><div class="topic-tools"><button onclick="selectAllTopics()">Chọn tất cả</button><button onclick="clearTopicSelection()">Bỏ chọn</button><button onclick="playChosenTopics()">▶ Nghe đã chọn</button><button onclick="editSelectedTopic()">✎ Sửa</button><button onclick="deleteSelectedTopics()">✕ Xóa đã chọn</button><small id="selectionCount">Chưa chọn chủ đề</small></div><div id="topics"></div><div id="calendarSection" class="calendar-section"><div class="section-head"><h2>Lịch luyện nghe</h2><span class="muted" id="calendarTotal"></span></div><div class="cal-head"><button onclick="changeCalendar(-1)" aria-label="Tháng trước">‹</button><strong id="calendarTitle"></strong><button onclick="changeCalendar(1)" aria-label="Tháng sau">›</button></div><div class="calendar-grid" id="calendarGrid"></div><p class="help" id="calendarDetail">Chạm ngày để xem thời gian nghe.</p></div><div class="section-head"><h2>Ôn tập ưu tiên</h2><button class="link" onclick="showScreen('library');setFilter('hard')">Xem tất cả</button></div><div id="homePriority"></div></section>
 <section id="player" class="screen page" style="padding-top:0">
   <div class="player-head">
     <button class="head-icon" onclick="showScreen('home')" title="Quay lại" aria-label="Quay lại"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
@@ -319,6 +319,11 @@ async function syncNow(manual=false){
       const deleted=String(r.data?.deleted)==='true',local=lmap.get(r.id);
       if(deleted){if(local){sentences=sentences.filter(s=>s.id!==r.id)}continue}
       if(!local){sentences.push(sentenceFromCloud(r));continue}
+      // Alignment is presentation metadata. Always pull it from Sheets when present,
+      // even if the sentence timestamp did not change.
+      if(String(r.data?.align||'').trim() && String(local.align||'')!==String(r.data.align)){
+        local.align=String(r.data.align);
+      }
       const lt=Number(local.updated||local.created)||0,rt=Date.parse(r.updatedAt)||0;
       if(lt>rt+1500){let x=await cloudCall('update','Sentences',{id:local.id,version:r.version,data:cloudSentenceData(local)});local._cloudVersion=x.record.version;local.updated=Date.parse(x.record.updatedAt)||Date.now();await wait(520)}
       else if(rt>lt+1500){Object.assign(local,sentenceFromCloud(r))}
@@ -354,7 +359,7 @@ function renameTopic(old){let items=sentences.filter(s=>(s.topic||'Chưa phân l
 function editSelectedTopic(){if(selectedTopics.size!==1){toast('Chọn một chủ đề để sửa');return}renameTopic([...selectedTopics][0])}
 function deleteSelectedTopics(){let names=[...selectedTopics];if(!names.length){toast('Hãy chọn chủ đề');return}let items=sentences.filter(s=>names.includes(s.topic||'Chưa phân loại'));if(!confirm('Xóa '+names.length+' chủ đề và '+items.length+' câu? Xóa sẽ đồng bộ sang thiết bị khác.'))return;stopSpeech();items.forEach(markSyncDeleted);sentences=sentences.filter(s=>!names.includes(s.topic||'Chưa phân loại'));selectedTopics.clear();topicScope='';buildQueue();save();renderHome();renderLibrary();renderPlayer();toast('Đã xóa '+items.length+' câu')}
 
-function toggleTopicExpanded(name){const opening=expandedTopic!==name;expandedTopic=opening?name:'';renderHome();if(opening)setTimeout(()=>ensureTopicAlignment(name),50)}
+function toggleTopicExpanded(name){const opening=expandedTopic!==name;expandedTopic=opening?name:'';renderHome();if(opening){if(syncToken)syncNow(false);setTimeout(()=>ensureTopicAlignment(name),250)}}
 
 function splitPinyinTokens(py){
  return String(py||'').replace(/[，。！？、；：,.!?;:()（）“”"'…—-]+/g,' ').trim().split(/\s+/).filter(Boolean);
@@ -432,15 +437,19 @@ function colorVietnameseAligned(vi,pieces){
  let cursor=0;
  for(const m of marks){if(m.from>cursor)spans.push({from:cursor,to:m.from,color:null});spans.push(m);cursor=m.to}
  if(cursor<text.length)spans.push({from:cursor,to:text.length,color:null});
- for(let i=0;i<spans.length;i++)if(spans[i].color==null){
-   let left=null,right=null;
-   for(let j=i-1;j>=0;j--)if(spans[j].color!=null){left=spans[j].color;break}
-   for(let j=i+1;j<spans.length;j++)if(spans[j].color!=null){right=spans[j].color;break}
-   spans[i].color=left??right??0;
- }
- return spans.map(x=>{
+ return spans.map((x,i)=>{
    const raw=text.slice(x.from,x.to);
    if(!raw)return '';
+   if(x.color==null){
+     if(/^\s+$/.test(raw)){
+       let left=null,right=null;
+       for(let j=i-1;j>=0;j--)if(spans[j].color!=null){left=spans[j].color;break}
+       for(let j=i+1;j<spans.length;j++)if(spans[j].color!=null){right=spans[j].color;break}
+       const color=left??right;
+       return color==null?esc(raw):'<span class="vi-match c'+color+'">'+esc(raw)+'</span>';
+     }
+     return '<span class="vi-neutral">'+esc(raw)+'</span>';
+   }
    return '<span class="vi-match c'+x.color+'">'+esc(raw)+'</span>';
  }).join('');
 }
